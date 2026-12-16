@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2e">
+  <title>{% block title %}نظام كاشير{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_asset_version('style.css')) }}">
+</head>
+<body class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">ك</span><span><strong>نظام كاشير</strong><small>بيع سريع وإدارة سهلة</small></span></a>
+    <div class="store-chip"><span class="live-dot"></span><span>المتجر الرئيسي</span></div>
+    <span class="nav-caption">القائمة الرئيسية</span>
+    <nav class="navigation">
+      {% if is_admin or 'pos' in permissions %}<a class="nav-link {% block nav_pos %}{% endblock %}" href="{{ url_for('pos_page') }}"><span class="nav-icon">▦</span>شاشة البيع السريع</a>{% endif %}
+      {% if is_admin or 'checkout' in permissions %}<a class="nav-link {% block nav_checkout %}{% endblock %}" href="{{ url_for('checkout_page') }}"><span class="nav-icon">▣</span>الفاتورة الحالية</a>{% endif %}
+      {% if is_admin or 'summary' in permissions %}<a class="nav-link {% block nav_summary %}{% endblock %}" href="{{ url_for('summary_page') }}"><span class="nav-icon">◫</span>ملخص المبيعات</a>{% endif %}
+      {% if is_admin or 'inventory' in permissions %}<a class="nav-link {% block nav_inventory %}{% endblock %}" href="{{ url_for('inventory_page') }}"><span class="nav-icon">▤</span>المنتجات والمخزون</a>{% endif %}
+      {% if is_admin or 'activity' in permissions %}<a class="nav-link {% block nav_sales %}{% endblock %}" href="{{ url_for('sales_page') }}"><span class="nav-icon">◷</span>المبيعات والفواتير</a>{% endif %}
+      {% if is_admin %}<a class="nav-link {% block nav_users %}{% endblock %}" href="{{ url_for('manage_users') }}"><span class="nav-icon">♙</span>المستخدمون والصلاحيات</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon">✦</span><strong>كل شيء جاهز!</strong><p>أصنافك ومبيعاتك محفوظة بأمان على هذا الجهاز.</p></div>
+      <div class="user-card"><div class="avatar">{{ user_name[:1] }}</div><div><strong>{{ user_name }}</strong><small>{{ 'حساب المسؤول' if is_admin else 'مستخدم النظام' }}</small></div><form class="sidebar-logout" method="post" action="{{ url_for('logout') }}"><button type="submit" title="تسجيل الخروج">↪</button></form></div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div class="breadcrumb"><span>نظام كاشير</span><b>/</b><strong>{% block breadcrumb %}{% endblock %}</strong></div><div class="topbar-actions"><span class="today-date">◷ &nbsp;{{ today }}</span><span class="top-avatar">{{ user_name[:1] }}</span><form class="logout-form" method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">تسجيل الخروج</button></form></div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js', v=static_asset_version('app.js')) }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فاتورة #{{ sale.id }} — نظام كاشير</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:white;color:#17283a;font-family:Tahoma,Arial,sans-serif}
+    .receipt{width:760px;max-width:calc(100% - 32px);margin:24px auto;padding:28px;border:1px solid #dfe5e8}
+    .receipt-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #17283a;padding-bottom:16px}
+    .brand{font-size:24px;font-weight:700}.meta{text-align:left;line-height:1.9}
+    table{width:100%;border-collapse:collapse;margin-top:22px}
+    th,td{padding:10px 8px;border-bottom:1px solid #dde4e7;text-align:right}
+    th{background:#f4f7f8}
+    .total-row{display:flex;justify-content:flex-end;gap:18px;margin-top:18px;font-size:20px;font-weight:700}
+    .footer{text-align:center;margin-top:24px;color:#778591;font-size:12px}
+    .actions{text-align:center;margin:18px}
+    .print-button{border:0;border-radius:8px;background:#139c78;color:white;padding:10px 18px;font:600 14px Tahoma,Arial;cursor:pointer}
+    @media print{
+      body{background:white}
+      .receipt{width:100%;max-width:none;margin:0;border:0;padding:10mm}
+      .actions{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="actions"><button class="print-button" type="button" onclick="window.print()">طباعة الفاتورة</button></div>
+  <main class="receipt">
+    <header class="receipt-header">
+      <div><div class="brand">نظام كاشير</div><small>فاتورة بيع</small></div>
+      <div class="meta"><strong>فاتورة #{{ sale.id }}</strong><br><span>{{ sale.created_at }}</span><br><span>المستخدم: {{ user_name }}</span></div>
+    </header>
+    <table>
+      <thead><tr><th>الصنف</th><th>الباركود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.product_name }}</td><td>{{ item.barcode }}</td><td>{{ item.quantity }}</td><td>{{ '{:,}'.format(item.unit_price_iqd) }} د.ع</td><td>{{ '{:,}'.format(item.line_total_iqd) }} د.ع</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="total-row"><span>الإجمالي:</span><span>{{ '{:,}'.format(sale.total_iqd) }} د.ع</span></div>
+    <div style="display:flex;justify-content:flex-end;gap:18px;margin-top:10px">
+      <span>{{ 'بيع نقدي' if sale.payment_method == 'cash' else 'بيع بالدين' }}</span>
+      {% if sale.payment_method == 'debt' %}
+      <span>العميل: {{ sale.customer_name }}{% if sale.customer_phone %} — {{ sale.customer_phone }}{% endif %}</span>
+      <span>مدفوع: {{ '{:,}'.format(sale.paid_iqd) }} د.ع</span>
+      <span>المتبقي: {{ '{:,}'.format(sale.debt_iqd) }} د.ع</span>
+      {% endif %}
+    </div>
+    <div class="footer">شكراً لتعاملك معنا — نظام كاشير</div>
+  </main>
+</body>
+</html>

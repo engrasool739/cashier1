@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المستخدمون والصلاحيات — نظام كاشير</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_asset_version('style.css')) }}">
+</head>
+<body class="users-page">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">ك</span><span><strong>نظام كاشير</strong><small>إدارة المستخدمين والصلاحيات</small></span></a>
+    <nav class="navigation">
+      <a class="nav-link" href="{{ url_for('index') }}"><span class="nav-icon">⌂</span>الواجهة الرئيسية</a>
+      <a class="nav-link active" href="{{ url_for('manage_users') }}"><span class="nav-icon">♙</span>المستخدمون والصلاحيات</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="user-card"><div class="avatar">{{ user_name[:1] }}</div><div><strong>{{ user_name }}</strong><small>حساب المسؤول</small></div><form class="sidebar-logout" method="post" action="{{ url_for('logout') }}"><button type="submit">↪</button></form></div></div>
+  </aside>
+  <main class="main-content users-main">
+    <header class="topbar"><div class="breadcrumb"><span>الإدارة</span><b>/</b><strong>المستخدمون والصلاحيات</strong></div><div class="topbar-actions"><span class="today-date">◷ &nbsp;{{ today }}</span></div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    <section class="welcome-row"><div><p class="eyebrow">لوحة الإدارة <span class="eyebrow-dot"></span> التحكم الكامل</p><h1>المستخدمون والصلاحيات <span class="wave">✦</span></h1><p class="welcome-copy">أنشئ حسابات وأدخل صلاحيات كل واجهة بدقة.</p></div></section>
+
+    <section class="panel users-layout">
+      <div class="users-form-panel">
+        <div class="section-heading"><div><h2>إضافة مستخدم جديد</h2><p>اختر الواجهات المسموح بعرضها لهذا المستخدم</p></div></div>
+        <form class="product-form user-form" action="{{ url_for('add_user') }}" method="post">
+          <div class="form-fields">
+            <label>اسم المستخدم<input name="name" required maxlength="60" placeholder="مثال: علي"></label>
+            <label>رمز الدخول<input name="pin" type="password" inputmode="numeric" required minlength="2" placeholder="رمز رقمي"></label>
+          </div>
+          <div class="permission-grid">
+            {% for key, label in pages %}
+              {% if key != 'users' %}
+              <label><input type="checkbox" name="pages" value="{{ key }}"><span>{{ label }}</span></label>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div class="form-actions"><button class="save-product" type="submit">＋ إضافة المستخدم</button></div>
+        </form>
+      </div>
+
+      <div class="users-list-panel">
+        <div class="section-heading"><div><h2>المستخدمون المسجلون</h2><p>عدّل الاسم والرمز والصلاحيات في أي وقت</p></div><span class="count-pill">{{ users|length }} حساب</span></div>
+        <div class="table-wrap">
+          <table class="users-table">
+            <thead><tr><th>المستخدم</th><th>النوع</th><th>الصلاحيات</th><th>تعديل</th></tr></thead>
+            <tbody>
+              {% for user in users %}
+              <tr>
+                <td><strong>{{ user.name }}</strong></td>
+                <td><span class="category-label">{{ 'مدير النظام' if user.is_admin else 'مستخدم' }}</span></td>
+                <td>
+                  {% if user.is_admin %}<span class="category-label">كل الواجهات</span>
+                  {% else %}
+                    {% set keys = user_permissions[user.id] %}
+                    {% for key, label in pages %}
+                      {% if key in keys %}<span class="category-label">{{ label }}</span>{% endif %}
+                    {% endfor %}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if not user.is_admin %}
+                  <details class="user-edit">
+                    <summary>تعديل</summary>
+                    <form action="{{ url_for('update_user', user_id=user.id) }}" method="post" class="permission-edit-form">
+                      <label>الاسم<input name="name" value="{{ user.name }}" required maxlength="60"></label>
+                      <label>رمز جديد (اتركه فارغاً للإبقاء)<input name="pin" type="password" inputmode="numeric"></label>
+                      <div class="permission-grid">
+                        {% for key, label in pages %}
+                          {% if key != 'users' %}<label><input type="checkbox" name="pages" value="{{ key }}" {% if key in user_permissions[user.id] %}checked{% endif %}><span>{{ label }}</span></label>{% endif %}
+                        {% endfor %}
+                      </div>
+                      <div class="form-actions"><button class="save-product" type="submit">حفظ</button></div>
+                    </form>
+                  </details>
+                  <form class="inline-delete" action="{{ url_for('delete_user', user_id=user.id) }}" method="post" onsubmit="return confirm('هل تريد حذف هذا المستخدم؟')"><button class="delete-product" type="submit">حذف</button></form>
+                  {% else %}<span class="soft-note">محمي</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

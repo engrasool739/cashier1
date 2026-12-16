@@ -1,0 +1,26 @@
+{% extends "base_app.html" %}
+{% block title %}شاشة البيع السريع — نظام كاشير{% endblock %}
+{% block nav_pos %}active{% endblock %}
+{% block breadcrumb %}شاشة البيع السريع{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">نقطة البيع <span class="eyebrow-dot"></span> بيع سريع</p><h1>اختر الأصناف وأضفها للفاتورة</h1></div><a class="secondary-action" href="{{ url_for('checkout_page') }}">عرض الفاتورة الحالية ←</a></section>
+<section class="panel pos-page-panel">
+  <div class="section-heading"><div><h2>سلة المنتجات</h2><p>ابحث بالاسم أو التصنيف أو الباركود أو امسح رمز المنتج</p></div><span class="count-pill">{{ products|length }} منتج</span></div>
+  <form class="barcode-scan-form" id="barcode-scan-form">
+    <label class="barcode-entry"><span class="scan-icon">▥</span><span class="barcode-entry-copy"><strong>مسح الباركود</strong><small>مرر القارئ ثم اضغط Enter</small></span><input id="barcode-entry" type="text" autocomplete="off" placeholder="امسح الباركود هنا"></label>
+  </form>
+  <label class="search-box product-search"><span>⌕</span><input id="product-search" type="search" placeholder="ابحث بالاسم أو التصنيف أو الباركود"></label>
+  <div class="category-chips" id="category-chips"><button class="category-chip selected" data-category="all" type="button">الكل</button></div>
+  <div class="products-grid pos-products-grid" id="products-grid">
+    {% for product in products %}
+    <button class="product-card" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-category="{{ product.category }}" data-barcode="{{ product.barcode }}" data-price="{{ product.price_iqd }}" data-stock="{{ product.stock }}">
+      <span class="product-art art-{{ loop.index0 % 6 }}"><span>{{ ['✳','◈','◉','❋','◇','✿'][loop.index0 % 6] }}</span><i>{{ product.category }}</i></span>
+      <span class="product-info"><strong>{{ product.name }}</strong><small>{{ product.category }} · {{ product.barcode }}</small><span class="product-bottom"><b>{{ '{:,}'.format(product.price_iqd) }} <small>د.ع</small></b><em class="{{ 'stock-low' if product.stock <= 5 else '' }}">{{ 'نفد المخزون' if product.stock == 0 else 'المتوفر: ' ~ product.stock }}</em></span></span>
+      {% if product.stock == 0 %}<span class="sold-out-cover">نفد المخزون</span>{% endif %}
+    </button>
+    {% else %}
+    <div class="empty-catalog"><strong>لا توجد أصناف بعد</strong><a href="{{ url_for('inventory_page') }}">إضافة صنف جديد</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

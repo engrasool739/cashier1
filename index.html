@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2e">
+  <title>نظام كاشير</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_asset_version('style.css')) }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark">ك</span>
+      <span><strong>نظام كاشير</strong><small>بيع سريع وإدارة سهلة</small></span>
+    </a>
+    <div class="store-chip"><span class="live-dot"></span><span>المتجر الرئيسي</span><span class="chip-arrow">⌄</span></div>
+    <span class="nav-caption">القائمة الرئيسية</span>
+    <nav class="navigation">
+      {% if is_admin or 'pos' in permissions %}
+      <a class="nav-link active" href="#pos"><span class="nav-icon">▦</span>شاشة البيع السريع</a>
+      {% endif %}
+      {% if is_admin or 'checkout' in permissions %}
+      <a class="nav-link" href="#checkout"><span class="nav-icon">▣</span>الفاتورة الحالية</a>
+      {% endif %}
+      {% if is_admin or 'inventory' in permissions %}
+      <a class="nav-link" href="#inventory"><span class="nav-icon">▤</span>المنتجات والمخزون</a>
+      {% endif %}
+      {% if is_admin or 'activity' in permissions %}
+      <a class="nav-link" href="#activity"><span class="nav-icon">◷</span>آخر الفواتير</a>
+      {% endif %}
+      {% if is_admin %}
+      <a class="nav-link" href="{{ url_for('manage_users') }}"><span class="nav-icon">♙</span>المستخدمون والصلاحيات</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span class="help-icon">✦</span><strong>كل شيء جاهز!</strong><p>أصنافك ومبيعاتك محفوظة بأمان على هذا الجهاز.</p></div>
+      <div class="user-card"><div class="avatar">{{ user_name[:1] }}</div><div><strong>{{ user_name }}</strong><small>{{ 'حساب المسؤول' if is_admin else 'مستخدم النظام' }}</small></div><form class="sidebar-logout" method="post" action="{{ url_for('logout') }}"><button type="submit" aria-label="تسجيل الخروج" title="تسجيل الخروج">↪</button></form></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb"><span>الرئيسية</span><b>/</b><strong>نقطة البيع</strong></div>
+      <div class="topbar-actions"><span class="today-date">◷ &nbsp;{{ today }}</span><span class="top-avatar">{{ user_name[:1] }}</span><form class="logout-form" method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">تسجيل الخروج</button></form></div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="welcome-row">
+      <div><p class="eyebrow">نظام كاشير <span class="eyebrow-dot"></span> جاهز للبيع</p><h1>بيعك اليوم أسهل وأسرع <span class="wave">✦</span></h1><p class="welcome-copy">امسح الباركود أو ابحث عن المنتج، ثم أتمم الفاتورة بخطوة واحدة.</p></div>
+      <div class="welcome-actions">
+        <a class="primary-action" href="#barcode-entry">ابدأ البيع السريع <span aria-hidden="true">←</span></a>
+        <a class="secondary-action" href="#inventory">إضافة منتج</a>
+      </div>
+    </section>
+
+    <section class="pos-layout" id="pos">
+      {% if is_admin or 'pos' in permissions %}
+      <div class="catalog-panel panel">
+        <div class="section-heading"><div><span class="step-badge"><b>١</b> اختر المنتجات</span><h2>شاشة البيع السريع</h2><p>امسح الباركود أو ابحث عن المنتج واختره لإضافته للفاتورة</p></div><span class="count-pill">{{ products|length }} منتج</span></div>
+        <form class="barcode-scan-form" id="barcode-scan-form">
+          <label class="barcode-entry"><span class="scan-icon">▥</span><span class="barcode-entry-copy"><strong>مسح الباركود</strong><small>مرر المنتج على القارئ أو اكتب الرمز هنا</small></span><input id="barcode-entry" type="text" autocomplete="off" placeholder="امسح الباركود ثم اضغط Enter" aria-label="مسح الباركود"></label>
+          <span class="scan-hint">↵ إضافة مباشرة إلى الفاتورة</span>
+        </form>
+        <label class="search-box product-search"><span>⌕</span><input id="product-search" type="search" placeholder="أو ابحث بالاسم أو التصنيف أو الباركود..." autocomplete="off"></label>
+        <div class="category-chips" id="category-chips"><button class="category-chip selected" data-category="all" type="button">الكل</button></div>
+        <div class="products-grid" id="products-grid">
+          {% for product in products %}
+          <button class="product-card" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-category="{{ product.category }}" data-barcode="{{ product.barcode }}" data-price="{{ product.price_iqd }}" data-stock="{{ product.stock }}" aria-label="إضافة {{ product.name }} إلى الفاتورة">
+            <span class="product-art art-{{ loop.index0 % 6 }}"><span>{{ ['✳','◈','◉','❋','◇','✿'][loop.index0 % 6] }}</span><i>{{ product.category }}</i></span>
+            <span class="product-info"><strong>{{ product.name }}</strong><small>{{ product.category }} · {{ product.barcode }}</small><span class="product-bottom"><b>{{ '{:,}'.format(product.price_iqd) }} <small>د.ع</small></b><em class="{{ 'stock-low' if product.stock <= 5 else '' }}">{{ 'نفد المخزون' if product.stock == 0 else 'المتوفر: ' ~ product.stock }}</em></span></span>
+            {% if product.stock == 0 %}<span class="sold-out-cover">نفد المخزون</span>{% endif %}
+          </button>
+          {% else %}
+          <div class="empty-catalog"><span>▤</span><strong>لا توجد أصناف بعد</strong><p>أضف أول صنف من قسم إدارة الأصناف بالأسفل.</p><a href="#inventory">إضافة صنف جديد</a></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if is_admin or 'checkout' in permissions %}
+      <aside class="checkout-panel panel" id="checkout">
+        <div class="checkout-heading"><div><span class="step-badge"><b>٢</b> راجع الفاتورة</span><h2>فاتورة البيع</h2><p><span class="invoice-live"></span> تحقق من الأصناف والكميات قبل الدفع</p></div><button class="clear-cart" type="button" id="clear-cart" title="إفراغ الفاتورة">مسح الفاتورة</button></div>
+        <div class="cart-header"><span>الصنف</span><span>الكمية</span><span>السعر</span></div>
+        <div class="cart-items" id="cart-items"><div class="cart-empty"><span>🛍</span><strong>الفاتورة فارغة</strong><p>اختر الأصناف من القائمة لإضافتها هنا</p></div></div>
+        <div class="checkout-summary"><div><span>عدد المنتجات</span><strong id="cart-count">٠</strong></div><div class="total-row"><span>المبلغ المطلوب</span><strong><span id="total">٠</span> <small>د.ع</small></strong></div></div>
+        <button class="pay-button" id="complete-sale" type="button"><span>إتمام البيع وحفظ الفاتورة</span><span>←</span></button>
+        <p class="secure-note"><span>▣</span> يُخصم المخزون تلقائياً بعد إتمام البيع</p>
+      </aside>
+      {% endif %}
+    </section>
+
+    {% if is_admin or 'summary' in permissions %}
+    <section class="stats-grid" id="summary" aria-label="ملخص اليوم">
+      <article class="stat-card"><div class="stat-top"><span>إجمالي المبيعات اليوم</span><span class="stat-icon mint">↗</span></div><strong class="stat-value">{{ '{:,}'.format(summary.revenue) }} <small>د.ع</small></strong><div class="stat-foot"><span class="status-up">● &nbsp;مبيعات اليوم</span><span>إجمالي الفواتير: {{ summary.count }}</span></div></article>
+      <article class="stat-card"><div class="stat-top"><span>عدد الأصناف</span><span class="stat-icon lavender">▤</span></div><strong class="stat-value">{{ products|length }} <small>منتج</small></strong><div class="stat-foot"><span class="soft-note">في قائمة البيع</span><a href="#inventory">إدارة المنتجات ←</a></div></article>
+      <article class="stat-card"><div class="stat-top"><span>منتجات منخفضة المخزون</span><span class="stat-icon peach">⌁</span></div><strong class="stat-value">{{ low_stock }} <small>منتج</small></strong><div class="stat-foot"><span class="{{ 'warning-note' if low_stock else 'soft-note' }}">{{ 'تحتاج إلى إعادة التزويد' if low_stock else 'المخزون بحالة جيدة' }}</span><a href="#inventory">عرض المخزون ←</a></div></article>
+    </section>
+    {% endif %}
+
+    {% if is_admin or 'inventory' in permissions or 'activity' in permissions %}
+    <section class="lower-layout" id="inventory">
+      {% if is_admin or 'inventory' in permissions %}
+      <div class="panel inventory-panel">
+        <div class="section-heading inventory-heading"><div><h2>المنتجات والمخزون</h2><p>أضف المنتجات مع باركود فريد، أو عدّلها وأدر الكميات</p></div><span class="count-pill">{{ products|length }} منتج</span></div>
+        <form class="product-form" id="product-form" action="{{ url_for('add_product') }}" method="post">
+          <div class="form-title"><span class="form-title-icon">＋</span><div><strong id="form-heading">إضافة صنف جديد</strong><small>أدخل بيانات الصنف الأساسية</small></div></div>
+          <div class="form-fields">
+            <label>اسم المنتج<input type="text" name="name" id="form-name" placeholder="مثال: قهوة عربية" required maxlength="120"></label>
+            <label>الباركود<input type="text" name="barcode" id="form-barcode" placeholder="امسح الباركود أو أدخله" required maxlength="64"></label>
+            <label>التصنيف<input type="text" name="category" id="form-category" placeholder="مثال: مشروبات" maxlength="60"></label>
+            <label>السعر (دينار عراقي)<input type="number" name="price" id="form-price" placeholder="مثال: ١٢٥٠" min="0" step="1" required></label>
+            <label>الكمية المتوفرة<input type="number" name="stock" id="form-stock" placeholder="0" min="0" step="1" required></label>
+          </div>
+          <div class="form-actions"><button class="save-product" id="save-product" type="submit">＋ &nbsp;إضافة الصنف</button><button class="cancel-edit" id="cancel-edit" type="button" hidden>إلغاء التعديل</button></div>
+        </form>
+        <div class="table-wrap">
+          <table><thead><tr><th>الصنف</th><th>الباركود</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الإجراءات</th></tr></thead>
+            <tbody>
+              {% for product in products %}
+              <tr>
+                <td><span class="table-product-icon art-{{ loop.index0 % 6 }}">{{ ['✳','◈','◉','❋','◇','✿'][loop.index0 % 6] }}</span><strong>{{ product.name }}</strong></td>
+                <td><span class="barcode-value">{{ product.barcode }}</span></td>
+                <td><span class="category-label">{{ product.category }}</span></td>
+                <td>{{ '{:,}'.format(product.price_iqd) }} د.ع</td>
+                <td><span class="stock-label {{ 'stock-label-low' if product.stock <= 5 }}">{{ product.stock }}</span></td>
+                <td><div class="row-actions"><button class="edit-product" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-barcode="{{ product.barcode }}" data-category="{{ product.category }}" data-price="{{ product.price_iqd }}" data-stock="{{ product.stock }}">تعديل</button><form action="{{ url_for('delete_product', product_id=product.id) }}" method="post" onsubmit="return confirm('سيتم حذف المنتج من قائمة البيع. هل تريد المتابعة؟')"><button class="delete-product" type="submit">حذف</button></form></div></td>
+              </tr>
+              {% else %}
+              <tr><td class="table-empty" colspan="6">ستظهر المنتجات التي تضيفها هنا.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+      {% if is_admin or 'activity' in permissions %}
+      <aside class="panel activity-panel" id="activity">
+        <div class="section-heading"><div><h2>آخر الفواتير</h2><p>أحدث عمليات البيع في متجرك</p></div><span class="activity-icon">◷</span></div>
+        <div class="sales-filter">
+          <label class="sales-search"><span>⌕</span><input id="sales-search" type="search" placeholder="رقم الفاتورة أو اسم المنتج"></label>
+          <label class="sales-date"><span>التاريخ</span><input id="sales-date" type="date"></label>
+          <button class="clear-sales-filter" id="clear-sales-filter" type="button">مسح الفلتر</button>
+        </div>
+        <div class="sales-list">
+          {% for sale in recent_sales %}
+          <div class="sale-row" data-sale-id="{{ sale.id }}">
+            <span class="sale-receipt">▤</span>
+            <div class="sale-details"><strong>فاتورة #{{ sale.id }}</strong><small>{{ sale.created_at }}</small></div>
+            <strong class="sale-total">{{ '{:,}'.format(sale.total_iqd) }} <small>د.ع</small></strong>
+            <button class="print-sale-button" type="button" data-sale-id="{{ sale.id }}">طباعة</button>
+          </div>
+          {% else %}
+          <div class="sales-empty"><span>◷</span><p>لا توجد فواتير بعد</p><small>ستظهر هنا بعد إتمام أول عملية بيع</small></div>
+          {% endfor %}
+        </div>
+        <div class="activity-foot"><span class="live-dot"></span> بيانات محفوظة على هذا الجهاز</div>
+      </aside>
+      {% endif %}
+    </section>
+    {% endif %}
+    <footer class="page-footer"><span>نظام كاشير</span><span>إدارة البيع والمخزون بسهولة <b>✦</b></span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js', v=static_asset_version('app.js')) }}" defer></script>
+</body>
+</html>

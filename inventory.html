@@ -1,0 +1,21 @@
+{% extends "base_app.html" %}
+{% block title %}المنتجات والمخزون — نظام كاشير{% endblock %}
+{% block nav_inventory %}active{% endblock %}
+{% block breadcrumb %}المنتجات والمخزون{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">إدارة الكتالوج <span class="eyebrow-dot"></span> المخزون والأسعار</p><h1>المنتجات والمخزون</h1></div><span class="count-pill">{{ products|length }} منتج</span></section>
+<section class="panel inventory-page-panel">
+  <form class="product-form" id="product-form" action="{{ url_for('add_product') }}" method="post">
+    <div class="form-title"><span class="form-title-icon">＋</span><div><strong id="form-heading">إضافة صنف جديد</strong><small>أدخل بيانات الصنف الأساسية</small></div></div>
+    <div class="form-fields"><label>اسم المنتج<input type="text" name="name" id="form-name" required maxlength="120"></label><label>الباركود<input type="text" name="barcode" id="form-barcode" required maxlength="64"></label><label>التصنيف<input type="text" name="category" id="form-category" maxlength="60"></label><label>السعر (د.ع)<input type="number" name="price" id="form-price" min="0" step="1" required></label><label>الكمية المتوفرة<input type="number" name="stock" id="form-stock" min="0" step="1" required></label></div>
+    <div class="form-actions"><button class="save-product" id="save-product" type="submit">إضافة الصنف</button><button class="cancel-edit" id="cancel-edit" type="button" hidden>إلغاء التعديل</button></div>
+  </form>
+  <div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الباركود</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الإجراءات</th></tr></thead><tbody>
+  {% for product in products %}
+  <tr><td><strong>{{ product.name }}</strong></td><td><span class="barcode-value">{{ product.barcode }}</span></td><td><span class="category-label">{{ product.category }}</span></td><td>{{ '{:,}'.format(product.price_iqd) }} د.ع</td><td><span class="stock-label {{ 'stock-label-low' if product.stock <= 5 }}">{{ product.stock }}</span></td><td><div class="row-actions"><button class="edit-product" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-barcode="{{ product.barcode }}" data-category="{{ product.category }}" data-price="{{ product.price_iqd }}" data-stock="{{ product.stock }}">تعديل</button><form action="{{ url_for('delete_product', product_id=product.id) }}" method="post" onsubmit="return confirm('هل تريد حذف هذا المنتج؟')"><button class="delete-product" type="submit">حذف</button></form></div></td></tr>
+  {% else %}
+  <tr><td class="table-empty" colspan="6">لا توجد منتجات مسجلة.</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

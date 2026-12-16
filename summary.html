@@ -1,0 +1,12 @@
+{% extends "base_app.html" %}
+{% block title %}ملخص المبيعات — نظام كاشير{% endblock %}
+{% block nav_summary %}active{% endblock %}
+{% block breadcrumb %}ملخص المبيعات{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">التقارير <span class="eyebrow-dot"></span> تحديث مباشر</p><h1>ملخص نشاط المتجر</h1></div><a class="secondary-action" href="{{ url_for('sales_page') }}">عرض الفواتير ←</a></section>
+<section class="stats-grid summary-page-grid">
+  <article class="stat-card"><div class="stat-top"><span>إجمالي المبيعات اليوم</span><span class="stat-icon mint">↗</span></div><strong class="stat-value">{{ '{:,}'.format(summary.revenue) }} <small>د.ع</small></strong><div class="stat-foot"><span class="status-up">مبيعات اليوم</span><span>الفواتير: {{ summary.count }}</span></div></article>
+  <article class="stat-card"><div class="stat-top"><span>عدد الأصناف</span><span class="stat-icon lavender">▤</span></div><strong class="stat-value">{{ product_count }} <small>منتج</small></strong><div class="stat-foot"><a href="{{ url_for('inventory_page') }}">إدارة المنتجات ←</a></div></article>
+  <article class="stat-card"><div class="stat-top"><span>مخزون منخفض</span><span class="stat-icon peach">⌁</span></div><strong class="stat-value">{{ low_stock }} <small>منتج</small></strong><div class="stat-foot"><span class="{{ 'warning-note' if low_stock else 'soft-note' }}">{{ 'تحتاج إلى إعادة التزويد' if low_stock else 'المخزون بحالة جيدة' }}</span></div></article>
+</section>
+{% endblock %}

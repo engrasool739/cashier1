@@ -1,0 +1,21 @@
+{% extends "base_app.html" %}
+{% block title %}المبيعات والفواتير — نظام كاشير{% endblock %}
+{% block nav_sales %}active{% endblock %}
+{% block breadcrumb %}المبيعات والفواتير{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">سجل المبيعات <span class="eyebrow-dot"></span> بحث وطباعة</p><h1>المبيعات والفواتير</h1></div></section>
+<section class="panel sales-page-panel">
+  <div class="sales-filter sales-filter-wide">
+    <label class="sales-search"><span>⌕</span><input id="sales-search" type="search" placeholder="ابحث برقم الفاتورة أو اسم المنتج أو الباركود"></label>
+    <label class="sales-date"><span>التاريخ</span><input id="sales-date" type="date"></label>
+    <button class="clear-sales-filter" id="clear-sales-filter" type="button">مسح الفلتر</button>
+  </div>
+  <div class="table-wrap"><table class="sales-table"><thead><tr><th>رقم الفاتورة</th><th>التاريخ والوقت</th><th>الإجمالي</th><th>طريقة الدفع</th><th>العميل / المتبقي</th><th>الإجراء</th></tr></thead><tbody class="sales-list">
+    {% for sale in recent_sales %}
+    <tr class="sale-row" data-sale-id="{{ sale.id }}"><td><strong>فاتورة #{{ sale.id }}</strong></td><td class="sale-datetime"><time><span class="sale-date-part">{{ sale.created_at[:10] }}</span><span class="sale-time-part">{{ sale.created_at[11:16] if sale.created_at|length >= 16 else '' }}</span></time></td><td><strong class="sale-total">{{ '{:,}'.format(sale.total_iqd) }} د.ع</strong></td><td>{% if sale.payment_method == 'debt' and sale.debt_iqd > 0 %}دين{% else %}نقدي{% endif %}</td><td class="sale-customer">{% if sale.payment_method == 'debt' and sale.debt_iqd > 0 %}<strong>{{ sale.customer_name }}</strong><small>{{ '{:,}'.format(sale.debt_iqd) }} د.ع متبقي</small>{% else %}—{% endif %}</td><td class="sale-action"><button class="print-sale-button" type="button" data-sale-id="{{ sale.id }}">طباعة الفاتورة</button></td></tr>
+    {% else %}
+    <tr class="sales-empty"><td colspan="6">لا توجد فواتير بعد</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2e">
+  <title>تسجيل الدخول — نظام كاشير</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_asset_version('style.css')) }}">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <aside class="login-aside">
+        <a class="login-brand" href="{{ url_for('login') }}" aria-label="نظام كاشير">
+          <span class="login-brand-mark">ك</span>
+          <span><strong>نظام كاشير</strong><small>بيع أسرع، إدارة أسهل</small></span>
+        </a>
+        <div class="login-visual">
+          <span class="visual-orbit orbit-one"></span>
+          <span class="visual-orbit orbit-two"></span>
+          <div class="visual-card">
+            <span class="visual-label"><i></i> مبيعات اليوم</span>
+            <strong>كل شيء جاهز</strong>
+            <div class="visual-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="visual-caption">ابدأ يومك بخطوة واحدة</span>
+          </div>
+          <span class="visual-sparkle sparkle-one">✦</span>
+          <span class="visual-sparkle sparkle-two">✧</span>
+        </div>
+        <div class="login-aside-copy">
+          <h2>متجرك، بلمحة واحدة.</h2>
+          <p>تابع المنتجات والمخزون وأتمم مبيعاتك من شاشة بسيطة وواضحة.</p>
+        </div>
+        <span class="login-aside-foot">نظام كاشير <b>·</b> إدارة يومية أسهل</span>
+      </aside>
+
+      <div class="login-form-side">
+        <div class="login-mobile-brand">
+          <span class="login-brand-mark">ك</span>
+          <strong>نظام كاشير</strong>
+        </div>
+        <div class="login-form-wrap">
+          <span class="login-eyebrow"><i></i> تسجيل دخول آمن</span>
+          <h1 id="login-title">مرحباً بعودتك</h1>
+          <p class="login-intro">أدخل بياناتك للمتابعة إلى شاشة البيع.</p>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="login-alerts" role="alert">
+                {% for category, message in messages %}
+                  <p class="login-alert {{ category }}">{{ message }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <form class="login-form" method="post" action="{{ url_for('login') }}">
+            <label for="login-name">اسم المستخدم</label>
+            <div class="login-input-wrap">
+              <span class="input-icon" aria-hidden="true">♙</span>
+              <input id="login-name" name="name" type="text" placeholder="{{ login_name }}" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="login-label-row">
+              <label for="login-pin">رمز الدخول</label>
+              <span>أدخل الرمز المكوّن من أرقام</span>
+            </div>
+            <div class="login-input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">▣</span>
+              <input id="login-pin" name="pin" type="password" placeholder="••••" inputmode="numeric" autocomplete="current-password" required>
+            </div>
+
+            <button class="login-submit" type="submit"><span>دخول إلى النظام</span><span aria-hidden="true">←</span></button>
+          </form>
+
+          <div class="login-security-note"><span>▣</span><p>جلسة خاصة لإدارة متجرك<br><small>بياناتك محفوظة محلياً على هذا الجهاز.</small></p></div>
+        </div>
+        <footer class="login-footer"><span>© نظام كاشير</span><span>نسخة محلية <i></i></span></footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

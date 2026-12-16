@@ -1,0 +1,24 @@
+{% extends "base_app.html" %}
+{% block title %}الفاتورة الحالية — نظام كاشير{% endblock %}
+{% block nav_checkout %}active{% endblock %}
+{% block breadcrumb %}الفاتورة الحالية{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">الدفع والمراجعة <span class="eyebrow-dot"></span> قبل الحفظ</p><h1>مراجعة الفاتورة وإتمام البيع</h1></div><a class="secondary-action" href="{{ url_for('pos_page') }}">إضافة أصناف ←</a></section>
+<section class="panel checkout-page-panel">
+  <aside class="checkout-heading"><div><h2>الفاتورة الحالية</h2><p>عدّل الكميات أو أفرغ السلة قبل الدفع</p></div><button class="clear-cart" type="button" id="clear-cart">مسح الفاتورة</button></aside>
+  <div class="cart-header"><span>الصنف</span><span>الكمية</span><span>السعر</span></div>
+  <div class="cart-items" id="cart-items"><div class="cart-empty"><strong>الفاتورة فارغة</strong><p>اختر الأصناف من شاشة البيع السريع</p></div></div>
+  <div class="payment-options" aria-label="طريقة الدفع">
+    <label><input type="radio" name="payment-method" value="cash" checked><span>نقدي</span></label>
+    <label><input type="radio" name="payment-method" value="debt"><span>بيع بالدين</span></label>
+  </div>
+  <div class="debt-fields" id="debt-fields" hidden>
+    <label><span>اسم العميل</span><input id="customer-name" type="text" autocomplete="name" placeholder="اسم الزبون"></label>
+    <label><span>رقم الهاتف</span><input id="customer-phone" type="tel" autocomplete="tel" placeholder="رقم الزبون"></label>
+    <label><span>المبلغ المدفوع</span><input id="paid-iqd" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+    <div class="debt-remaining"><span>المتبقي على الزبون</span><strong><span id="debt-remaining">٠</span> د.ع</strong></div>
+  </div>
+  <div class="checkout-summary"><div><span>عدد المنتجات</span><strong id="cart-count">٠</strong></div><div class="total-row"><span>المبلغ المطلوب</span><strong><span id="total">٠</span> <small>د.ع</small></strong></div></div>
+  <button class="pay-button" id="complete-sale" type="button"><span>إتمام البيع وحفظ الفاتورة</span><span>←</span></button>
+</section>
+{% endblock %}

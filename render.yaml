@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: cashier-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT app:app
+    envVars:
+      - key: POS_DATABASE
+        value: /tmp/pos.sqlite3
+      - key: POS_LOGIN_NAME
+        value: admin
+      - key: POS_LOGIN_PIN
+        sync: false
+      - key: POS_SECRET_KEY
+        generateValue: true
+      - key: POS_SECURE_COOKIES
+        value: "1"
+      - key: POS_DEBUG
+        value: "0"
